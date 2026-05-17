@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON BREAKOUT - Retro Arcade Brick Breaker</title>
+    <meta name="description" content="아주 화려하고 타격감 넘치는 8비트 사운드와 진동 효과가 가미된 레트로 네온 사이버펑크 벽돌깨기 게임">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Retro Arcade Cabinet Wrapper -->
+    <div class="arcade-container">
+        
+        <!-- Cabinet Header -->
+        <header class="arcade-header">
+            <div class="arcade-title">NEON BREAKOUT</div>
+            <div class="header-right">
+                <!-- Toggleable 8-Bit synthesized background music -->
+                <button class="sound-toggle-btn muted" id="soundToggleBtn">🎵 BGM ON</button>
+            </div>
+        </header>
+
+        <!-- Cabinet Body (CRT Screen & Sidebar) -->
+        <div class="arcade-body">
+            
+            <!-- CRT Screen Frame -->
+            <div class="screen-wrapper">
+                <div class="crt-screen">
+                    <!-- Canvas Drawing Context -->
+                    <canvas id="gameCanvas" width="800" height="600"></canvas>
+                    
+                    <!-- CRT Monitor Overlay Effects -->
+                    <div class="scanline-overlay"></div>
+                    <div class="crt-glass"></div>
+                    <div class="screen-flicker"></div>
+
+                    <!-- OVERLAY SCREEN: START SCREEN -->
+                    <div id="startScreen" class="overlay-screen">
+                        <div class="retro-title">NEON<br>BREAKOUT</div>
+                        <div class="retro-lead">PRESS START TO PLAY</div>
+                        <button class="retro-btn" id="startBtn">START GAME</button>
+                        
+                        <div style="margin-top: 30px;" class="instructions-panel">
+                            <div class="instructions-title">🕹️ CONTROLS / 조작법</div>
+                            <p>• 마우스 이동 / 터치 드래그 : 패들 이동 (Paddle Move)</p>
+                            <p>• 마우스 좌클릭 / SPACEBAR : 레이저 발사 (Shoot Laser)</p>
+                            <p>• ESC / P 키 : 게임 일시정지 (Pause / Resume)</p>
+                        </div>
+                    </div>
+
+                    <!-- OVERLAY SCREEN: PAUSE SCREEN -->
+                    <div id="pauseScreen" class="overlay-screen hidden">
+                        <div class="retro-title" style="color: var(--neon-blue); text-shadow: 0 0 15px var(--neon-blue);">PAUSED</div>
+                        <div class="retro-lead" style="color: #fff; text-shadow: none;">SYSTEM IS SUSPENDED</div>
+                        <button class="retro-btn" id="resumeBtn" style="border-color: var(--neon-blue); text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-blue); box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);">RESUME</button>
+                    </div>
+
+                    <!-- OVERLAY SCREEN: GAME OVER SCREEN -->
+                    <div id="gameOverScreen" class="overlay-screen hidden">
+                        <div class="retro-title" style="color: var(--neon-red); text-shadow: 0 0 15px var(--neon-red);">GAME OVER</div>
+                        
+                        <div class="score-board">
+                            <div class="score-row">
+                                <span>FINAL SCORE</span>
+                                <span class="score-val highlight" id="finalScore">0</span>
+                            </div>
+                            <div class="score-row">
+                                <span>MAX COMBO</span>
+                                <span class="score-val" id="finalCombo">0</span>
+                            </div>
+                        </div>
+
+                        <button class="retro-btn" id="restartBtn" style="border-color: var(--neon-pink); text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-pink); box-shadow: 0 0 10px rgba(255, 0, 127, 0.3);">PLAY AGAIN</button>
+                    </div>
+
+                    <!-- OVERLAY SCREEN: GAME CLEAR SCREEN -->
+                    <div id="gameClearScreen" class="overlay-screen hidden">
+                        <div class="retro-title" style="color: var(--neon-yellow); text-shadow: 0 0 25px var(--neon-yellow); animation: neon-pulse 1s infinite alternate;">VICTORY!</div>
+                        <div class="retro-lead" style="color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green);">ALL SECTORS CLEARED</div>
+
+                        <div class="score-board" style="border-color: var(--neon-yellow);">
+                            <div class="score-row">
+                                <span>TOTAL SCORE</span>
+                                <span class="score-val highlight" id="clearScore">0</span>
+                            </div>
+                            <div class="score-row">
+                                <span>MAX COMBO</span>
+                                <span class="score-val" id="clearCombo">0</span>
+                            </div>
+                        </div>
+
+                        <button class="retro-btn" id="clearRestartBtn" style="border-color: var(--neon-yellow); text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-yellow); box-shadow: 0 0 10px rgba(255, 251, 0, 0.3);">PLAY AGAIN</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Arcade Sidebar Controls -->
+            <aside class="arcade-sidebar">
+                
+                <!-- Score Panel -->
+                <div class="sidebar-panel">
+                    <div class="panel-title">SCORE</div>
+                    <div class="stat-value highlight" id="scoreVal" style="font-size: 20px;">00000</div>
+                    
+                    <div class="panel-title" style="margin-top: 20px; font-size: 9px; color: #8f7fa8;">HIGH SCORE</div>
+                    <div class="stat-value" id="highScoreVal" style="font-size: 14px; color: var(--neon-yellow); text-shadow: 0 0 6px var(--neon-yellow);">00000</div>
+                </div>
+
+                <!-- Stats Panel -->
+                <div class="sidebar-panel">
+                    <div class="stat-row">
+                        <span class="stat-label">LEVEL</span>
+                        <span class="stat-value" id="levelVal" style="color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue);">1</span>
+                    </div>
+                    <div class="stat-row" style="margin-top: 15px; flex-direction: column; align-items: flex-start; gap: 8px;">
+                        <span class="stat-label">LIVES</span>
+                        <div class="lives-container" id="livesList">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Powerups Panel -->
+                <div class="sidebar-panel" style="flex: 1; margin-bottom: 0; display: flex; flex-direction: column;">
+                    <div class="panel-title">POWER-UPS</div>
+                    <div class="powerups-list" id="activePowerUpsList">
+                        <!-- Populated dynamically via JS when power-up is active -->
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </div>
+
+    <!-- Core Game Controller -->
+    <script src="game.js"></script>
+</body>
+</html>
